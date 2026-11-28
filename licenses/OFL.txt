@@ -15,7 +15,7 @@ NNV Giao Khoa Nom is derived in part from LXGW WenKai TC, and the NNV Khai Nom, 
 Copyright 2022-2026 LXGW (https://github.com/lxgw/LxgwWenkaiTC)
 Copyright 2020 The Klee Project Authors (https://github.com/fontworks-fonts/Klee), SIL Open Font License 1.1.
 
-NNV Thao Nom, NNV Trien Nom and NNV Giao Khoa Nom draw the few characters NomNaTong lacks from Plangothic:
+NNV Khai Nom, NNV Hanh Nom, NNV Thao Nom, NNV Trien Nom and NNV Giao Khoa Nom draw the few characters NomNaTong lacks from Plangothic:
 Copyright (c) 2024 by Fitzgerald P. Köeingsegg, SIL Open Font License 1.1.
 
 NNV Thao Nom's glyphs were learned from Liu Jian Mao Cao, and its .ttf copies the Latin letters Liu Jian Mao Cao has (the rest from LXGW WenKai TC):
