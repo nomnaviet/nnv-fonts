@@ -483,7 +483,7 @@ function send() {
   if (!confirm(t("confirmSend"))) return;
   window.open(url, "_blank", "noopener");
   // Keep the marks until the person says the issue went in: they may close the form unsent.
-  S.pending = { chars, fix };
+  S.pending = { style: S.style.id, chars, fix };
   renderBar();
 }
 
@@ -491,11 +491,14 @@ function confirmSent(yes) {
   const p = S.pending;
   S.pending = null;
   if (yes && p) {
-    const mine = store.get(mineKey(), {});
+    // The page's own style: the person may have switched styles before answering.
+    const mk = `nnvr-mine-${p.style}`, dk = `nnvr-draft-${p.style}`;
+    const mine = store.get(mk, {});
     for (const c of p.chars) mine[c] = p.fix[c] !== undefined ? "fix" : "ok";
-    store.set(mineKey(), mine);
-    for (const c of p.chars) delete S.marks[c];
-    store.set(draftKey(), S.marks);
+    store.set(mk, mine);
+    const draft = p.style === S.style.id ? S.marks : store.get(dk, {});
+    for (const c of p.chars) delete draft[c];
+    store.set(dk, draft);
     sessionStorage.removeItem("nnvr-issues"); // so the new issue counts on the next load
   }
   render();
