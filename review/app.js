@@ -108,7 +108,7 @@ async function init() {
   if (!localStorage.getItem("nnvr-helped")) { $("#help").showModal(); localStorage.setItem("nnvr-helped", "1"); }
 }
 
-async function fontFace(style) {
+async function fontFace(style, ticket) {
   // Load each font file with progress, so a 16 MB Ext font shows how far it is, and never render a
   // glyph before its font is in: a fallback shape would be reviewed as if it were the NNV glyph.
   for (const [i, file] of style.files.entries()) {
@@ -123,7 +123,7 @@ async function fontFace(style) {
       const { done, value } = await reader.read();
       if (done) break;
       parts.push(value); got += value.length;
-      $("#loading-text").textContent = t("loadingFont", { name: style.families[i], mb: (total ? `${(got / 1e6).toFixed(1)} / ${(total / 1e6).toFixed(1)}` : (got / 1e6).toFixed(1)) });
+      if (ticket === S.ticket) $("#loading-text").textContent = t("loadingFont", { name: style.families[i], mb: (total ? `${(got / 1e6).toFixed(1)} / ${(total / 1e6).toFixed(1)}` : (got / 1e6).toFixed(1)) });
     }
     const buf = await new Blob(parts).arrayBuffer();
     const face = new FontFace(fam, buf);
@@ -136,21 +136,28 @@ async function fontFace(style) {
 const stack = (style) => style.files.map((_, i) => `'NNVR ${style.id} ${i}'`).join(", ");
 
 async function pickStyle(id) {
-  S.style = S.meta.styles.find((s) => s.id === id);
+  // A slow style (Lệnh thư's 16 MB Ext) may still be loading when another is picked: only the
+  // latest pick may render, and only once its own font is in.
+  const ticket = (S.ticket = (S.ticket || 0) + 1);
+  const style = S.meta.styles.find((s) => s.id === id);
+  closePop(false);
+  S.loading = true;
   localStorage.setItem("nnvr-style", id);
   history.replaceState(null, "", `#style=${id}`);
   document.querySelectorAll(".style-card").forEach((b) => b.setAttribute("aria-pressed", b.dataset.id === id));
   $("#grid").innerHTML = ""; $("#pager").innerHTML = ""; $("#loading").hidden = false;
-  $("#loading-text").textContent = t("loadingFont", { name: S.style.families[0], mb: "…" });
+  $("#loading-text").textContent = t("loadingFont", { name: style.families[0], mb: "…" });
   if (!S.data[id]) {
     const d = await (await fetch(`data/chars-${id}.json`)).json();
     const chars = Array.from(d.c);
     S.data[id] = chars.map((c, i) => ({ c, n: d.n[i], k: d.t[i], rank: i, blk: blockOf(c.codePointAt(0)) }));
     S.checked[id] = new Set(Array.from(await (await fetch(`data/checked-${id}.txt`)).text()));
   }
-  await fontFace(S.style);
+  await fontFace(style, ticket);
+  if (ticket !== S.ticket) return;
+  S.style = style;
+  S.loading = false;
   $("#loading").hidden = true;
-  document.documentElement.style.setProperty("--glyph-font", stack(S.style));
   S.marks = store.get(draftKey(), {});
   fillBlocks();
   S.page = 0;
@@ -233,7 +240,7 @@ function fillBlocks() {
 }
 
 function apply(resetPage = true) {
-  if (!S.style || !S.data[S.style.id]) return;
+  if (S.loading || !S.style || !S.data[S.style.id]) return;
   const st = $("#f-state").value, pop = $("#f-pop").value, kind = $("#f-kind").value, blk = $("#f-block").value, sort = $("#f-sort").value;
   const mine = store.get(mineKey(), {});
   const chk = S.checked[S.style.id];
@@ -535,7 +542,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll(".lang button").forEach((b) => b.addEventListener("click", () => {
     S.lang = b.dataset.lang; localStorage.setItem("nnvr-lang", S.lang); applyLang(); renderStyleCards();
     document.querySelectorAll(".style-card").forEach((x) => x.setAttribute("aria-pressed", x.dataset.id === S.style?.id));
-    fillBlocks(); render();
+    if (S.style && !S.loading) { fillBlocks(); render(); }
   }));
   init();
 });
