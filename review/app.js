@@ -46,6 +46,7 @@ const T = {
     notesTitle: "What reviewers said", noNotes: "No fix requests yet.",
     votesFail: "Could not load votes from GitHub (rate limit?). Counts show 0 for now.",
     confirmSend: "Open GitHub to send this page? You can check the issue before submitting it.",
+    didSend: "Did you submit the issue on GitHub?", sentYes: "Yes, it is sent", sentNo: "Not yet",
   },
   vi: {
     title: "Rà soát nét chữ", subtitle: "Chữ Nôm do máy vẽ theo sáu kiểu thư pháp. Hãy đánh dấu những chữ trông sai.",
@@ -74,6 +75,7 @@ const T = {
     notesTitle: "Góp ý của người xem", noNotes: "Chưa có yêu cầu sửa.",
     votesFail: "Không tải được phiếu từ GitHub (có thể do giới hạn truy cập). Tạm hiện 0.",
     confirmSend: "Mở GitHub để gửi trang này? Bạn có thể xem lại issue trước khi gửi.",
+    didSend: "Bạn đã gửi issue trên GitHub chưa?", sentYes: "Đã gửi", sentNo: "Chưa",
   },
 };
 
@@ -194,14 +196,17 @@ function tally(issues) {
     if (!m) continue;
     let v;
     try { v = JSON.parse(m[1]); } catch { continue; }
-    if (!v.style) continue;
+    // Anyone can open an issue: count only a block of the shape the page sends.
+    if (!v || typeof v !== "object" || typeof v.style !== "string" || !S.meta.styles.some((x) => x.id === v.style)) continue;
+    if (typeof v.ok !== "string" && v.ok != null) continue;
+    if (v.fix != null && (typeof v.fix !== "object" || Array.isArray(v.fix))) continue;
     const put = (c, verdict, note) => {
       const redrawn = S.changed?.[v.style]?.[c];
       if (redrawn && relNum(v.release) < relNum(redrawn)) return;
       ((latest[v.style] ??= {})[c] ??= {})[is.user] = { verdict, note };
     };
-    for (const c of Array.from(v.ok || "")) put(c, "ok", "");
-    for (const [c, note] of Object.entries(v.fix || {})) put(c, "fix", note);
+    for (const c of Array.from(v.ok || "").slice(0, 1000)) put(c, "ok", "");
+    for (const [c, note] of Object.entries(v.fix || {})) if (Array.from(c).length === 1) put(c, "fix", typeof note === "string" ? note.slice(0, 500) : "");
   }
   S.votes = {};
   for (const [style, chars] of Object.entries(latest)) {
@@ -236,7 +241,8 @@ function apply(resetPage = true) {
   let want = null;
   if (q) {
     const u = q.match(/^u\+?([0-9a-f]{4,6})$/i);
-    want = new Set(u ? [String.fromCodePoint(parseInt(u[1], 16))] : Array.from(q));
+    const cp = u ? parseInt(u[1], 16) : -1;
+    want = new Set(u ? (cp <= 0x10ffff ? [String.fromCodePoint(cp)] : []) : Array.from(q));
   }
   let list = S.data[S.style.id].filter((g) => {
     if (want && !want.has(g.c)) return false;
@@ -345,6 +351,13 @@ function renderPager() {
 function pageChars() { return S.list.slice(S.page * PAGE, (S.page + 1) * PAGE).map((g) => g.c); }
 
 function renderBar() {
+  if (S.pending) {
+    $("#bar-text").innerHTML = `${t("didSend")} <button class="primary" id="sent-yes">${t("sentYes")}</button> <button class="ghost" id="sent-no">${t("sentNo")}</button>`;
+    $("#sent-yes").onclick = () => confirmSent(true);
+    $("#sent-no").onclick = () => confirmSent(false);
+    $("#submit").disabled = true; $("#clear").disabled = true;
+    return;
+  }
   const chars = pageChars();
   const fix = chars.filter((c) => S.marks[c] !== undefined).length;
   const mine = store.get(mineKey(), {});
@@ -445,11 +458,22 @@ function send() {
   const url = `https://github.com/${REPO}/issues/new?template=glyph-review.md&labels=glyph-review&title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
   if (!confirm(t("confirmSend"))) return;
   window.open(url, "_blank", "noopener");
-  const mine = store.get(mineKey(), {});
-  for (const c of chars) mine[c] = fix[c] !== undefined ? "fix" : "ok";
-  store.set(mineKey(), mine);
-  for (const c of chars) delete S.marks[c];
-  store.set(draftKey(), S.marks);
+  // Keep the marks until the person says the issue went in: they may close the form unsent.
+  S.pending = { chars, fix };
+  renderBar();
+}
+
+function confirmSent(yes) {
+  const p = S.pending;
+  S.pending = null;
+  if (yes && p) {
+    const mine = store.get(mineKey(), {});
+    for (const c of p.chars) mine[c] = p.fix[c] !== undefined ? "fix" : "ok";
+    store.set(mineKey(), mine);
+    for (const c of p.chars) delete S.marks[c];
+    store.set(draftKey(), S.marks);
+    sessionStorage.removeItem("nnvr-issues"); // so the new issue counts on the next load
+  }
   render();
 }
 
