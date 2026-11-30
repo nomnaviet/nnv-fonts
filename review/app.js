@@ -305,7 +305,9 @@ function apply(resetPage = true) {
 function renderStyleCards() {
   $("#styles").innerHTML = S.meta.styles.map((s) => `
     <button class="style-card" data-id="${s.id}" aria-pressed="false">
-      <span class="sample" aria-hidden="true">${s.sample ? `<svg viewBox="${s.sample.box.join(" ")}"><path transform="scale(1,-1)" d="${s.sample.d}"/></svg>` : ""}</span>
+      <span class="sample">${s.sample
+        ? `<svg role="img" aria-label="${s.sample.c}" viewBox="${s.sample.box.join(" ")}"><path transform="scale(1,-1)" d="${s.sample.d}"/></svg>`
+        : `<span style="font-family:'NNVR Ref'">喃</span>`}</span>
       <span class="name">${S.lang === "vi" ? s.vi : s.en}</span>
       <span class="meta">${fmt(s.count)} ${t("glyphs")}</span>
       <span class="mini" data-mini="${s.id}"></span>
