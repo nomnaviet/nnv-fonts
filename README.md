@@ -4,7 +4,7 @@ Calligraphy fonts for Chữ Nôm, by [Nôm Na Việt](https://nomnaviet.com): Kh
 
 ## Help check the glyphs
 
-The Nôm characters these fonts add were drawn by a machine, so some have a missing or extra stroke or parts that collide. On the [review page](https://nomnaviet.github.io/nnv-fonts/review/) you can go through them style by style, most used first, beside a print font for the correct shape, and mark the ones that look wrong. Each page you send becomes a [glyph review issue](https://github.com/nomnaviet/nnv-fonts/issues?q=label%3Aglyph-review); glyphs with fix requests are redrawn first.
+The Nôm characters these fonts add were drawn by a machine, so some have a missing or extra stroke or parts that collide. On the [glyph review page](https://nomnaviet.com/fonts/review) on nomnaviet.com you can go through them style by style, most used first, beside a print font for the correct shape, and mark the ones that look wrong (sign in with Google). Glyphs with fix requests are redrawn first.
 
 ## Download (for Word, design apps, your computer)
 
