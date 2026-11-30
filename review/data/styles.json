@@ -1,0 +1,93 @@
+{
+ "release": "v8",
+ "styles": [
+  {
+   "id": "khai",
+   "en": "Khải",
+   "vi": "Khải thư",
+   "files": [
+    "NNVKhaiNom.woff2",
+    "NNVKhaiNomExt.woff2"
+   ],
+   "families": [
+    "NNV Khai Nom",
+    "NNV Khai Nom Ext"
+   ],
+   "count": 5217,
+   "ranked": 2463,
+   "checked": 849
+  },
+  {
+   "id": "hanh",
+   "en": "Hành",
+   "vi": "Hành thư",
+   "files": [
+    "NNVHanhNom.woff2"
+   ],
+   "families": [
+    "NNV Hanh Nom"
+   ],
+   "count": 8864,
+   "ranked": 8864,
+   "checked": 0
+  },
+  {
+   "id": "thao",
+   "en": "Thảo",
+   "vi": "Thảo thư",
+   "files": [
+    "NNVThaoNom.woff2"
+   ],
+   "families": [
+    "NNV Thao Nom"
+   ],
+   "count": 9785,
+   "ranked": 9785,
+   "checked": 0
+  },
+  {
+   "id": "trien",
+   "en": "Triện",
+   "vi": "Triện thư",
+   "files": [
+    "NNVTrienNom.woff2"
+   ],
+   "families": [
+    "NNV Trien Nom"
+   ],
+   "count": 8027,
+   "ranked": 8027,
+   "checked": 0
+  },
+  {
+   "id": "lenh",
+   "en": "Lệnh thư",
+   "vi": "Lệnh thư",
+   "files": [
+    "NNVLenhNom.woff2",
+    "NNVLenhNomExt.woff2"
+   ],
+   "families": [
+    "NNV Lenh Nom",
+    "NNV Lenh Nom Ext"
+   ],
+   "count": 45761,
+   "ranked": 13632,
+   "checked": 0
+  },
+  {
+   "id": "giaokhoa",
+   "en": "Giáo khoa",
+   "vi": "Giáo khoa thư",
+   "files": [
+    "NNVGiaoKhoaNom.woff2"
+   ],
+   "families": [
+    "NNV Giao Khoa Nom"
+   ],
+   "count": 5430,
+   "ranked": 5430,
+   "checked": 0
+  }
+ ]
+}
