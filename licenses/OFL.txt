@@ -1,6 +1,6 @@
 Copyright (c) 2026 Nôm Na Việt (https://nomnaviet.com)
 
-NNV Khai Nom's glyphs were learned from TW-Kai (全字庫正楷體), taken under the SIL Open Font License 1.1 that its name table offers:
+NNV Khai Nom's and NNV Khai Nom Ext's glyphs were learned from TW-Kai (全字庫正楷體), and NNV Khai Nom Ext's Extension J glyphs are composed from TW-Kai's own strokes, taken under the SIL Open Font License 1.1 that its name table offers:
 (c)2026 Ministry of Digital Affairs (https://www.cns11643.gov.tw), SIL Open Font License 1.1.
 
 NNV Lenh Nom and NNV Lenh Nom Ext are drawn from TW-Kai and NNV Khai Nom by a model trained on characters cut from public-domain photos of Lê-dynasty decrees (sắc phong), the "Sắc phong Việt Nam" collection on the Internet Archive (https://archive.org/details/1222052298803856, Public Domain Mark).
