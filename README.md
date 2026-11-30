@@ -2,6 +2,10 @@
 
 Calligraphy fonts for Chữ Nôm, by [Nôm Na Việt](https://nomnaviet.com): Khải, Hành, Thảo, Triện, Lệnh thư and Giáo khoa. The calligraphy fonts made for Chinese lack many Nôm characters, so a line of Nôm text used to switch font halfway; these draw them in the same style. Every character is listed at [nomnaviet.com/fonts](https://nomnaviet.com/fonts).
 
+## Help check the glyphs
+
+The Nôm characters these fonts add were drawn by a machine, so some have a missing or extra stroke or parts that collide. On the [review page](https://nomnaviet.github.io/nnv-fonts/review/) you can go through them style by style, most used first, beside a print font for the correct shape, and mark the ones that look wrong. Each page you send becomes a [glyph review issue](https://github.com/nomnaviet/nnv-fonts/issues?q=label%3Aglyph-review); glyphs with fix requests are redrawn first.
+
 ## Download (for Word, design apps, your computer)
 
 From the [latest release](https://github.com/nomnaviet/nnv-fonts/releases/latest), download one .ttf, or `nnv-fonts-ttf.zip` for all six with the licences. Double-click a .ttf and choose Install, then restart Word. Each is a whole style: use it on its own.
