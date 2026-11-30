@@ -167,3 +167,4 @@ dialog li { margin-bottom: 8px; }
   .toggle.size { display: none; }
   .pop { left: 8px !important; right: 8px; width: auto; bottom: 90px; top: auto !important; }
 }
+.progress .warn { color: var(--fix); }

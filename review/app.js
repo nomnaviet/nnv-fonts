@@ -46,6 +46,7 @@ const T = {
     notesTitle: "What reviewers said", noNotes: "No fix requests yet.",
     votesFail: "Could not load votes from GitHub (rate limit?). Counts show 0 for now.",
     confirmSend: "Open GitHub to send this page? You can check the issue before submitting it.",
+    loadFail: "Could not load this style. Check your connection.", retry: "Retry",
     didSend: "Did you submit the issue on GitHub?", sentYes: "Yes, it is sent", sentNo: "Not yet",
   },
   vi: {
@@ -75,6 +76,7 @@ const T = {
     notesTitle: "Góp ý của người xem", noNotes: "Chưa có yêu cầu sửa.",
     votesFail: "Không tải được phiếu từ GitHub (có thể do giới hạn truy cập). Tạm hiện 0.",
     confirmSend: "Mở GitHub để gửi trang này? Bạn có thể xem lại issue trước khi gửi.",
+    loadFail: "Không tải được kiểu chữ này. Hãy kiểm tra kết nối mạng.", retry: "Thử lại",
     didSend: "Bạn đã gửi issue trên GitHub chưa?", sentYes: "Đã gửi", sentNo: "Chưa",
   },
 };
@@ -115,6 +117,7 @@ async function fontFace(style, ticket) {
     const fam = `NNVR ${style.id} ${i}`;
     if ([...document.fonts].some((f) => f.family === fam && f.status === "loaded")) continue;
     const res = await fetch(`../fonts/${file}`);
+    if (!res.ok) throw new Error(`${file}: ${res.status}`);
     const total = +res.headers.get("content-length") || 0;
     const reader = res.body.getReader();
     const parts = [];
@@ -147,17 +150,28 @@ async function pickStyle(id) {
   document.querySelectorAll(".style-card").forEach((b) => b.setAttribute("aria-pressed", b.dataset.id === id));
   $("#grid").innerHTML = ""; $("#pager").innerHTML = ""; $("#loading").hidden = false;
   $("#loading-text").textContent = t("loadingFont", { name: style.families[0], mb: "…" });
-  if (!S.data[id]) {
-    const d = await (await fetch(`data/chars-${id}.json`)).json();
-    const chars = Array.from(d.c);
-    S.data[id] = chars.map((c, i) => ({ c, n: d.n[i], k: d.t[i], rank: i, blk: blockOf(c.codePointAt(0)) }));
-    S.checked[id] = new Set(Array.from(await (await fetch(`data/checked-${id}.txt`)).text()));
+  try {
+    if (!S.data[id]) {
+      const get = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(`${u}: ${r.status}`); return r; };
+      const d = await (await get(`data/chars-${id}.json`)).json();
+      const checked = new Set(Array.from(await (await get(`data/checked-${id}.txt`)).text()));
+      const chars = Array.from(d.c);
+      S.data[id] = chars.map((c, i) => ({ c, n: d.n[i], k: d.t[i], rank: i, blk: blockOf(c.codePointAt(0)) }));
+      S.checked[id] = checked;
+    }
+    await fontFace(style, ticket);
+  } catch (e) {
+    if (ticket !== S.ticket) return;
+    $("#loading").querySelector(".spin").hidden = true;
+    $("#loading-text").innerHTML = `${t("loadFail")} <button class="ghost" id="retry">${t("retry")}</button>`;
+    $("#retry").onclick = () => { $("#loading").querySelector(".spin").hidden = false; pickStyle(id); };
+    return;
   }
-  await fontFace(style, ticket);
   if (ticket !== S.ticket) return;
   S.style = style;
   S.loading = false;
   $("#loading").hidden = true;
+  $("#loading").querySelector(".spin").hidden = false;
   S.marks = store.get(draftKey(), {});
   fillBlocks();
   S.page = 0;
@@ -188,7 +202,9 @@ async function loadVotes() {
       }
       sessionStorage.setItem(cacheKey, JSON.stringify({ at: Date.now(), issues }));
     } catch (e) {
-      $("#progress").insertAdjacentHTML("beforeend", `<span class="warn">${t("votesFail")}</span>`);
+      // A page of issues missing would show its votes as never cast: show none rather than some.
+      issues = [];
+      S.votesFailed = true;
     }
   }
   tally(issues);
@@ -306,6 +322,7 @@ function renderProgress() {
     <span><span class="dot c-fix"></span><b>${fmt(fix)}</b> ${t("tofix")}</span>
     <span><span class="dot c-check"></span><b>${fmt(chk.size)}</b> ${t("checked")}</span>
     <span><b>${fmt(people.size)}</b> ${t("people")}</span>
+    ${S.votesFailed ? `<span class="warn">${t("votesFail")}</span>` : ""}
     <span class="bar-big" title="${pct(seen)}"><i class="c-check" style="width:${pct(chk.size)}"></i><i class="c-ok" style="width:${pct(Math.max(0, seen - chk.size - fix))}"></i><i class="c-fix" style="width:${pct(fix)}"></i></span>`;
   const mini = document.querySelector(`[data-mini="${S.style.id}"]`);
   if (mini) mini.innerHTML = `<i class="c-check" style="width:${pct(chk.size)}"></i><i class="c-ok" style="width:${pct(Math.max(0, seen - chk.size - fix))}"></i><i class="c-fix" style="width:${pct(fix)}"></i>`;
