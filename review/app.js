@@ -305,7 +305,9 @@ function apply(resetPage = true) {
 function renderStyleCards() {
   $("#styles").innerHTML = S.meta.styles.map((s) => `
     <button class="style-card" data-id="${s.id}" aria-pressed="false">
-      <span class="sample" style="font-family:'NNVR Ref'">喃</span>
+      <span class="sample">${s.sample
+        ? `<svg role="img" aria-label="${s.sample.c}" viewBox="${s.sample.box.join(" ")}"><path transform="scale(1,-1)" d="${s.sample.d}"/></svg>`
+        : `<span style="font-family:'NNVR Ref'">喃</span>`}</span>
       <span class="name">${S.lang === "vi" ? s.vi : s.en}</span>
       <span class="meta">${fmt(s.count)} ${t("glyphs")}</span>
       <span class="mini" data-mini="${s.id}"></span>
@@ -336,13 +338,6 @@ function renderProgress() {
     <span class="bar-big" title="${pct(seen)}"><i class="c-check" style="width:${pct(chk.size)}"></i><i class="c-ok" style="width:${pct(Math.max(0, seen - chk.size - fix))}"></i><i class="c-fix" style="width:${pct(fix)}"></i></span>`;
   const mini = document.querySelector(`[data-mini="${S.style.id}"]`);
   if (mini) mini.innerHTML = `<i class="c-check" style="width:${pct(chk.size)}"></i><i class="c-ok" style="width:${pct(Math.max(0, seen - chk.size - fix))}"></i><i class="c-fix" style="width:${pct(fix)}"></i>`;
-  document.querySelectorAll(".style-card .sample").forEach((el) => {
-    const id = el.parentElement.dataset.id;
-    if ([...document.fonts].some((f) => f.family === `NNVR ${id} 0` && f.status === "loaded")) {
-      el.style.fontFamily = stack(S.meta.styles.find((s) => s.id === id));
-      el.textContent = S.data[id]?.[0]?.c || "喃";
-    }
-  });
 }
 
 function render() {
