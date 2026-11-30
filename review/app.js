@@ -47,6 +47,7 @@ const T = {
     votesFail: "Could not load votes from GitHub (rate limit?). Counts show 0 for now.",
     confirmSend: "Open GitHub to send this page? You can check the issue before submitting it.",
     loadFail: "Could not load this style. Check your connection.", retry: "Retry",
+    tooLong: "The notes on this page are too long for one GitHub issue. Shorten some of them, or send part of the page.",
     didSend: "Did you submit the issue on GitHub?", sentYes: "Yes, it is sent", sentNo: "Not yet",
   },
   vi: {
@@ -77,6 +78,7 @@ const T = {
     votesFail: "Không tải được phiếu từ GitHub (có thể do giới hạn truy cập). Tạm hiện 0.",
     confirmSend: "Mở GitHub để gửi trang này? Bạn có thể xem lại issue trước khi gửi.",
     loadFail: "Không tải được kiểu chữ này. Hãy kiểm tra kết nối mạng.", retry: "Thử lại",
+    tooLong: "Ghi chú trên trang này quá dài cho một issue GitHub. Hãy rút gọn bớt.",
     didSend: "Bạn đã gửi issue trên GitHub chưa?", sentYes: "Đã gửi", sentNo: "Chưa",
   },
 };
@@ -180,6 +182,10 @@ async function pickStyle(id) {
 
 // ---------- votes from GitHub issues ----------
 async function loadVotes() {
+  // data/votes.json (refreshed when the issues are imported) holds every vote up to its "through"
+  // date; only issues opened since then are fetched, so the API's page limit is never reached.
+  let base = { through: null, issues: [] };
+  try { const r = await fetch("data/votes.json"); if (r.ok) base = await r.json(); } catch {}
   const cacheKey = "nnvr-issues";
   let issues = null;
   try {
@@ -189,17 +195,21 @@ async function loadVotes() {
   if (!issues) {
     issues = [];
     try {
-      for (let p = 1; p < 30; p++) {
-        const r = await fetch(`https://api.github.com/repos/${REPO}/issues?state=all&per_page=100&page=${p}`, { headers: { Accept: "application/vnd.github+json" } });
+      const since = base.through ? `&since=${encodeURIComponent(base.through)}` : "";
+      let complete = false;
+      for (let p = 1; p <= 50; p++) {
+        const r = await fetch(`https://api.github.com/repos/${REPO}/issues?state=all&per_page=100&page=${p}${since}`, { headers: { Accept: "application/vnd.github+json" } });
         if (!r.ok) throw new Error(r.status);
         const batch = await r.json();
         for (const i of batch) {
           if (!i.body || !i.body.includes("```nnv-review")) continue;
+          if (base.through && i.created_at <= base.through) continue; // already in votes.json
           if ((i.labels || []).some((l) => ["invalid", "spam"].includes(l.name))) continue;
           issues.push({ user: i.user.login, at: i.created_at, body: i.body });
         }
-        if (batch.length < 100) break;
+        if (batch.length < 100) { complete = true; break; }
       }
+      if (!complete) throw new Error("too many issues since votes.json");
       sessionStorage.setItem(cacheKey, JSON.stringify({ at: Date.now(), issues }));
     } catch (e) {
       // A page of issues missing would show its votes as never cast: show none rather than some.
@@ -207,7 +217,7 @@ async function loadVotes() {
       S.votesFailed = true;
     }
   }
-  tally(issues);
+  tally([...(base.issues || []), ...issues]);
   apply(false);
 }
 
@@ -414,7 +424,7 @@ function closePop(save = true) {
   if (save) {
     const chips = [...document.querySelectorAll("#chips [aria-pressed=true]")].map((b) => b.textContent);
     const text = $("#note").value.trim();
-    S.marks[S.open] = [...chips, ...(text ? [text] : [])].join(" · ");
+    S.marks[S.open] = [...chips, ...(text ? [text] : [])].join(" · ").slice(0, 200);
   }
   store.set(draftKey(), S.marks);
   $("#pop").hidden = true;
@@ -480,6 +490,7 @@ function send() {
   ].join("\n");
   const title = `Glyph review: ${S.style.en}, ${chars.length} glyphs, ${Object.keys(fix).length} to fix`;
   const url = `https://github.com/${REPO}/issues/new?template=glyph-review.md&labels=glyph-review&title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+  if (url.length > 7800) { alert(t("tooLong")); return; } // GitHub and browsers refuse longer links
   if (!confirm(t("confirmSend"))) return;
   window.open(url, "_blank", "noopener");
   // Keep the marks until the person says the issue went in: they may close the form unsent.
