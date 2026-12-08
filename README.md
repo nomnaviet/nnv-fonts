@@ -16,10 +16,10 @@ From the [latest release](https://github.com/nomnaviet/nnv-fonts/releases/latest
 | Hành | `NNVHanh.ttf` | [Zhi Mang Xing](https://fonts.google.com/specimen/Zhi+Mang+Xing) | 16,651 | 11 MB |
 | Thảo | `NNVThao.ttf` | [Liu Jian Mao Cao](https://fonts.google.com/specimen/Liu+Jian+Mao+Cao) | 17,572 | 13 MB |
 | Triện | `NNVTrien.ttf` | [Kaiyuan Small Seal](https://github.com/frankslin/kaiyuan-small-seal-font) | 30,388 | 39 MB |
-| Lệnh thư | `NNVLenhNom.ttf` | its own style: drawn from TW-Kai and NNV Khai Nom by a model trained on decree photos | 46,656 | 46 MB |
+| Lệnh thư | `NNVLenhNom.ttf` | its own style: drawn from TW-Kai and NNV Khai Nom by a model trained on decree photos | 46,662 | 46 MB |
 | Giáo khoa | `NNVGiaoKhoa.ttf` | [LXGW WenKai TC](https://github.com/lxgw/LxgwWenkaiTC) | 31,124 | 21 MB |
 
-Each but Lệnh thư is its lead font with the Nôm characters it lacks added; Lệnh thư is a whole style by itself. NNV Khai leaves out TW-Kai's Yi syllables (U+A000–U+A4CF) to fit under a font's 65,535-glyph limit. All six include Latin and Vietnamese letters, so Word keeps the font while an input method types. Lệnh thư lacks six left-女 characters (如 妬 好 奸 妯 𬷲, see below): Word shows them in another font. Triện is built on Kaiyuan Small Seal, not on Chong Xi Small Seal, which nomnaviet.com uses: Chong Xi's licence (CC BY-ND) allows no modified copy, so the download looks a little different from the site.
+Each but Lệnh thư is its lead font with the Nôm characters it lacks added; Lệnh thư is a whole style by itself. NNV Khai leaves out TW-Kai's Yi syllables (U+A000–U+A4CF) to fit under a font's 65,535-glyph limit. All six include Latin and Vietnamese letters, so Word keeps the font while an input method types. Triện is built on Kaiyuan Small Seal, not on Chong Xi Small Seal, which nomnaviet.com uses: Chong Xi's licence (CC BY-ND) allows no modified copy, so the download looks a little different from the site.
 
 ## For websites: the NNV fonts
 
@@ -31,7 +31,7 @@ The .woff2 files in `fonts/` hold only the Nôm characters each lead font lacks,
 | Hành | [Zhi Mang Xing](https://fonts.google.com/specimen/Zhi+Mang+Xing) (OFL) | Zhi Mang Xing | `NNVHanhNom.woff2` | 8,864 | OFL 1.1 |
 | Thảo | [Liu Jian Mao Cao](https://fonts.google.com/specimen/Liu+Jian+Mao+Cao) (OFL) | Liu Jian Mao Cao | `NNVThaoNom.woff2` | 9,785 | OFL 1.1 |
 | Triện | [Chong Xi Small Seal](https://xiaoxue.iis.sinica.edu.tw/chongxi/download.htm) (CC BY-ND 3.0 TW) | [Kaiyuan Small Seal](https://github.com/frankslin/kaiyuan-small-seal-font) (OFL), only scaled to Chong Xi's size: no Chong Xi glyphs | `NNVTrienNom.woff2` | 8,027 | OFL 1.1 |
-| Lệnh thư | none: the decree script of Lê-dynasty sắc phong, which no font draws, so NNV Lenh Nom is the whole style | decree photos ([Sắc phong Việt Nam](https://archive.org/details/1222052298803856), public domain), drawn from TW-Kai | `NNVLenhNom.woff2` (+ `NNVLenhNomExt.woff2`, rarer characters) | 12,796 (+ 32,965) | OFL 1.1 |
+| Lệnh thư | none: the decree script of Lê-dynasty sắc phong, which no font draws, so NNV Lenh Nom is the whole style | decree photos ([Sắc phong Việt Nam](https://archive.org/details/1222052298803856), public domain), drawn from TW-Kai | `NNVLenhNom.woff2` (+ `NNVLenhNomExt.woff2`, rarer characters) | 12,802 (+ 32,965) | OFL 1.1 |
 | Giáo khoa | [LXGW WenKai TC](https://github.com/lxgw/LxgwWenkaiTC) (OFL) | LXGW WenKai TC | `NNVGiaoKhoaNom.woff2` | 5,430 | OFL 1.1 |
 
 ## Withdrawn: Lệ
@@ -42,7 +42,7 @@ NNV Khai Nom and NNV Hanh Nom were withdrawn for the same reason (Han-Nom Khai, 
 
 ## About the glyphs
 
-The glyphs are generated from NomNaTong (MIT), or Plangothic (OFL) for the few it lacks, by a model trained on each style's font: TW-Kai, Zhi Mang Xing, Liu Jian Mao Cao, Kaiyuan Small Seal for Triện, and LXGW WenKai TC; for Lệnh thư, on characters cut from decree photos. The 849 Extension J characters (Unicode 17) in NNV Khai Nom Ext are not generated: each is put together from TW-Kai's own strokes for its parts, in NomNaTong's proportions, and was checked by eye. Six left-女 characters (如 妬 好 奸 妯 𬷲) are not in NNV Lenh Nom yet: no version came out right, so they fall back to the next font. Giáo khoa (教科書, textbook script) is a pen hand rather than a brush one, for learners. Some are wrong, Triện most of all: report one at support@nomnaviet.com or in [issues](https://github.com/nomnaviet/nnv-fonts/issues).
+The glyphs are generated from NomNaTong (MIT), or Plangothic (OFL) for the few it lacks, by a model trained on each style's font: TW-Kai, Zhi Mang Xing, Liu Jian Mao Cao, Kaiyuan Small Seal for Triện, and LXGW WenKai TC; for Lệnh thư, on characters cut from decree photos. The 849 Extension J characters (Unicode 17) in NNV Khai Nom Ext are not generated: each is put together from TW-Kai's own strokes for its parts, in NomNaTong's proportions, and was checked by eye. Giáo khoa (教科書, textbook script) is a pen hand rather than a brush one, for learners. Some are wrong, Triện most of all: report one at support@nomnaviet.com or in [issues](https://github.com/nomnaviet/nnv-fonts/issues).
 
 ## Use
 
