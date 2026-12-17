@@ -42,7 +42,7 @@ NNV Khai Nom and NNV Hanh Nom were withdrawn for the same reason (Han-Nom Khai, 
 
 ## About the glyphs
 
-The glyphs are generated from NomNaTong (MIT), or Plangothic (OFL) for the few it lacks, by a model trained on each style's font: TW-Kai, Zhi Mang Xing, Liu Jian Mao Cao, Kaiyuan Small Seal for Triện, and LXGW WenKai TC; for Lệnh thư, on characters cut from decree photos. The 849 Extension J characters (Unicode 17) in NNV Khai Nom Ext are not generated: each is put together from TW-Kai's own strokes for its parts, in NomNaTong's proportions, and was checked by eye. Giáo khoa (教科書, textbook script) is a pen hand rather than a brush one, for learners. Some are wrong, Triện most of all: report one at support@nomnaviet.com or in [issues](https://github.com/nomnaviet/nnv-fonts/issues).
+The glyphs are generated from NomNaTong (MIT), or Plangothic (OFL) for the few it lacks, by a model trained on each style's font: TW-Kai, Zhi Mang Xing, Liu Jian Mao Cao, Kaiyuan Small Seal for Triện, and LXGW WenKai TC; for Lệnh thư, on characters cut from decree photos. The 849 Extension J characters (Unicode 17) in NNV Khai Nom Ext are not generated: each is put together from TW-Kai's own strokes for its parts, in NomNaTong's proportions, sized to TW-Kai's frame, and was checked by eye. Since v10, 30 Khải glyphs that readers flagged on the review page (mostly strokes stuck together) are put together the same way. Giáo khoa (教科書, textbook script) is a pen hand rather than a brush one, for learners. Some are wrong, Triện most of all: report one at support@nomnaviet.com or in [issues](https://github.com/nomnaviet/nnv-fonts/issues).
 
 ## Use
 
